@@ -23,20 +23,15 @@ export default function useProductDetails({
 		async () => {
 			if (!productId) return null
 
-			const params = new URLSearchParams({
-				projectKey,
-				clientId,
-				clientSecret,
-				region,
-				locale,
-				productId
-			})
-
-			const res = await fetch(`/api/get-product?${params.toString()}`, {
-				method: "GET",
+			// The credentials go in the body, not the URL.
+			const res = await fetch(`/api/get-product`, {
+				method: "POST",
 				headers: {
 					'Accept': 'application/json',
-				}
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({ projectKey, clientId, clientSecret, region, locale, productId }),
+				cache: "no-store"
 			})
 
 			if (res.ok) {

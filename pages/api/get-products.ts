@@ -1,23 +1,19 @@
+import { bodyText, readBody, readCredentials } from "@/lib/api-request";
 import { createCommercetoolsClient } from "@/lib/commercetools-client";
 import { ProductSearchRequest } from "@commercetools/platform-sdk";
 import { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(request: NextApiRequest, response: NextApiResponse) {
   try {
-    const projectKey = `${request.query.projectKey || ''}`;
-    const clientId = `${request.query.clientId || ''}`;
-    const clientSecret = `${request.query.clientSecret || ''}`;
-    const region = `${request.query.region || ''}`;
-    const offset = parseInt(`${request.query.offset || '0'}`);
-    const locale = `${request.query.locale || 'en-US'}`;
-    const search = `${request.query.search || ''}`.replaceAll("\"", "").trim();
+    const body = readBody(request, response);
+    if (!body) return;
 
-    // Validate required parameters
-    if (!projectKey || !clientId || !clientSecret || !region) {
-      return response.status(400).json({
-        error: 'Missing required parameters: projectKey, clientId, clientSecret, region'
-      });
-    }
+    const credentials = readCredentials(body, response);
+    if (!credentials) return;
+    const { projectKey, clientId, clientSecret, region } = credentials;
+    const offset = Math.max(0, parseInt(bodyText(body.offset) || '0') || 0);
+    const locale = bodyText(body.locale) || 'en-US';
+    const search = bodyText(body.search).replaceAll("\"", "").trim();
 
     // Create the commercetools API client
     const apiRoot = createCommercetoolsClient({
@@ -187,9 +183,6 @@ export default async function handler(request: NextApiRequest, response: NextApi
         results: paginatedResults,
       });
     }
-
-    // Cache the product listing for this query for 5 minutes
-    response.setHeader('Cache-Control', 's-maxage=300');
 
     return response.status(200).json({
       total: result.body.total,

@@ -1,19 +1,15 @@
+import { readBody, readCredentials } from "@/lib/api-request";
 import { createCommercetoolsClient } from "@/lib/commercetools-client";
 import { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(request: NextApiRequest, response: NextApiResponse) {
   try {
-    const projectKey = `${request.query.projectKey || ''}`;
-    const clientId = `${request.query.clientId || ''}`;
-    const clientSecret = `${request.query.clientSecret || ''}`;
-    const region = `${request.query.region || ''}`;
+    const body = readBody(request, response);
+    if (!body) return;
 
-    // Validate required parameters
-    if (!projectKey || !clientId || !clientSecret || !region) {
-      return response.status(400).json({
-        error: 'Missing required parameters: projectKey, clientId, clientSecret, region'
-      });
-    }
+    const credentials = readCredentials(body, response);
+    if (!credentials) return;
+    const { projectKey, clientId, clientSecret, region } = credentials;
 
     // Create the commercetools API client
     const apiRoot = createCommercetoolsClient({

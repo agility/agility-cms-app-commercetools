@@ -1,21 +1,17 @@
+import { bodyText, readBody, readCredentials } from "@/lib/api-request";
 import { createCommercetoolsClient } from "@/lib/commercetools-client";
 import { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(request: NextApiRequest, response: NextApiResponse) {
   try {
-    const projectKey = `${request.query.projectKey || ''}`;
-    const clientId = `${request.query.clientId || ''}`;
-    const clientSecret = `${request.query.clientSecret || ''}`;
-    const region = `${request.query.region || ''}`;
-    const productId = `${request.query.productId || ''}`;
-    const locale = `${request.query.locale || 'en-US'}`;
+    const body = readBody(request, response);
+    if (!body) return;
 
-    // Validate required parameters
-    if (!projectKey || !clientId || !clientSecret || !region) {
-      return response.status(400).json({
-        error: 'Missing required parameters: projectKey, clientId, clientSecret, region'
-      });
-    }
+    const credentials = readCredentials(body, response);
+    if (!credentials) return;
+    const { projectKey, clientId, clientSecret, region } = credentials;
+    const productId = bodyText(body.productId);
+    const locale = bodyText(body.locale) || 'en-US';
 
     if (!productId) {
       return response.status(400).json({
@@ -134,8 +130,6 @@ export default async function handler(request: NextApiRequest, response: NextApi
       })) || [],
     };
 
-    // Cache the product for 5 minutes
-    response.setHeader('Cache-Control', 's-maxage=300');
     return response.status(200).json(transformedProduct);
 
   } catch (error: any) {
