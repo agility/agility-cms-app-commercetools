@@ -56,14 +56,13 @@ export default function ProductListing({ clientID, clientSecret, region, project
 	useEffect(() => {
 		const checkSearchEnabled = async () => {
 			try {
-				const params = new URLSearchParams({
-					projectKey,
-					clientId: clientID,
-					clientSecret,
-					region,
+				// The credentials go in the body, not the URL.
+				const res = await fetch(`/api/check-search-enabled`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ projectKey, clientId: clientID, clientSecret, region }),
+					cache: "no-store",
 				})
-
-				const res = await fetch(`/api/check-search-enabled?${params.toString()}`)
 				const data = await res.json()
 
 				if (res.ok) {

@@ -15,21 +15,15 @@ export const getProductListing = async ({ projectKey, clientId, clientSecret, re
 
 	if (!projectKey || !clientId || !clientSecret || !region) return null
 
-	const params = new URLSearchParams({
-		projectKey,
-		clientId,
-		clientSecret,
-		region,
-		search,
-		locale,
-		offset: offset.toString()
-	})
-
-	const res = await fetch(`/api/get-products?${params.toString()}`, {
-		method: "GET",
+	// The credentials go in the body, not the URL.
+	const res = await fetch(`/api/get-products`, {
+		method: "POST",
 		headers: {
 			'Accept': 'application/json',
-		}
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({ projectKey, clientId, clientSecret, region, search, locale, offset }),
+		cache: "no-store"
 	})
 
 	if (res.ok) {
